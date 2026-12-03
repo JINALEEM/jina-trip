@@ -1049,7 +1049,7 @@ const pop=(t.wikidata?3:0)+(t.website||t['contact:website']?1:0)+(t.brand?1:0)+(
 out.push({n,c,lat:la,lon:lo,st,ty,f:[...new Set(f)],pop,en:t['name:en']&&t['name:en']!==n?t['name:en']:''})}
 out.sort((a,b)=>b.pop-a.pop||b.st-a.st||a.n.localeCompare(b.n));LH[c]={t:Date.now(),h:out.slice(0,150)};
 try{localStorage.setItem(LHK,JSON.stringify(LH))}catch(_){const ks=Object.keys(LH).sort((a,b)=>LH[a].t-LH[b].t);delete LH[ks[0]];try{localStorage.setItem(LHK,JSON.stringify(LH))}catch(_){}}}
-catch(e){LH[c]={t:Date.now(),h:[],err:e.message==='geo'?'geo':'net'}}finally{delete loadLive.on[c];if(S.hl===c)S.hl='';if(S.city===c&&(S.tab==='stay'||S.tab==='cost'))render(1)}};loadLive.on={};
+catch(e){LH[c]={t:Date.now(),h:[],err:e.message==='geo'?'geo':'net'}}finally{delete loadLive.on[c];if(S.hl===c)S.hl='';if(S.city===c&&(S.tab==='stay'||S.tab==='cost'||S.tab==='plan'))render(1)}};loadLive.on={};
 const liveObj=x=>({n:x.n,c:x.c,p:nightly(x.n,S.ab),w:0,live:1,lat:x.lat,lon:x.lon,st:x.st,tg:x.f,ty:x.ty,en:x.en,pop:x.pop});
 const hotels=()=>{const w=WISH.filter(h=>h.c===S.city);const p=(POP[S.city]||[]).map(n=>({n,c:S.city,p:nightly(n,S.ab),w:0}));const have=new Set([...w,...p].map(h=>h.n));return [...w,...p,...liveH(S.city).filter(x=>!have.has(x.n)).map(liveObj)]};
 const allH=()=>[...Object.values(LH).flatMap(L=>(L.h||[]).map(liveObj)),...WISH,...Object.entries(POP).flatMap(([c,a])=>a.map(n=>({n,c,p:nightly(n,1),w:0})))];
@@ -1140,7 +1140,7 @@ ${recoBlock()}${q?`<div class="card cp" style="margin-top:10px"><b>${esc(q)}</b>
 <div class="lrow" style="margin-top:0">${ext('https://www.agoda.com/ko-kr/search?textToSearch='+enc(c),'아고다')}${ext('https://www.booking.com/searchresults.ko.html?ss='+enc(c)+'&checkin='+S.d1+'&checkout='+S.d2+'&group_adults='+S.ad+'&group_children='+S.ages.length+S.ages.map(a=>'&age='+a).join(''),'부킹닷컴')}${ext('https://www.google.com/travel/hotels/'+enc(c),'구글 호텔')}${ext('https://hotels.naver.com/','네이버 호텔')}</div>
 <div class="hs" style="margin-top:16px">${chip('hsrc','all',S.hsrc==='all','전체')}${chip('hsrc','w',S.hsrc==='w','내 리스트')}${chip('hsrc','p',S.hsrc==='p','지도 숙소 '+(liveH(c).length||''))}</div>
 ${S.ab&&S.co==='베트남'?`<p class="note">베트남 카페(zzop, mindy7857)는 회원 전용이라 숙소마다 카페글 검색 링크를 달았어요.</p>`:''}
-<div style="height:12px"></div>${hs.slice(0,S.hmore||30).map(hcard).join('')||`<div class="card cp mute">${S.hsrc==='w'?`${esc(c)}에는 아직 내 리스트 숙소가 없어요.`:loadLive.on[c]?'숙소를 불러오는 중이에요…':'이 도시의 숙소를 찾지 못했어요. 위 예약 사이트 버튼을 이용해 주세요.'}</div>`}${hs.length>(S.hmore||30)?`<button class="btn w g" data-a="hmore">숙소 더 보기 (${hs.length-(S.hmore||30)}곳 더)</button>`:''}<p class="note">숙소 목록은 OpenStreetMap에 등록된 실제 숙소예요. 금액은 예상가라 예약할 때 꼭 확인해 주세요. <button class="lk" data-a="hlive" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">목록 새로 불러오기</button> <span style="opacity:.6">· 앱 버전 12.03c</span></p>`};
+<div style="height:12px"></div>${hs.slice(0,S.hmore||30).map(hcard).join('')||`<div class="card cp mute">${S.hsrc==='w'?`${esc(c)}에는 아직 내 리스트 숙소가 없어요.`:loadLive.on[c]?'숙소를 불러오는 중이에요…':'이 도시의 숙소를 찾지 못했어요. 위 예약 사이트 버튼을 이용해 주세요.'}</div>`}${hs.length>(S.hmore||30)?`<button class="btn w g" data-a="hmore">숙소 더 보기 (${hs.length-(S.hmore||30)}곳 더)</button>`:''}<p class="note">숙소 목록은 OpenStreetMap에 등록된 실제 숙소예요. 금액은 예상가라 예약할 때 꼭 확인해 주세요. <button class="lk" data-a="hlive" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">목록 새로 불러오기</button> <span style="opacity:.6">· 앱 버전 12.03e</span></p>`};
 V.wish=()=>{const g={};WISH.forEach(h=>{const k=h.o?`${h.k} · ${h.c}`:`국내 · ${h.c}`;(g[k]=g[k]||[]).push(h)});const ks=Object.keys(g).sort((a,b)=>(a.startsWith('국내')-b.startsWith('국내'))||g[b].length-g[a].length);
 return `<p class="mute" style="margin:0 0 4px">해외 ${WO.length}곳 · 국내 ${WD.length}곳. 도시 이름을 누르면 그 도시 숙소로 가요.</p>
 <div class="sec"><h3>자주 가고 싶은 도시</h3></div><div class="hs">${ks.slice(0,8).map(k=>`<button class="mh" data-a="goc" data-v="${esc(k)}" style="border:0;background:none;padding:0;text-align:left;color:inherit;cursor:pointer;font-family:inherit"><div class="thumb">${scene(sType(g[k][0].c),hash(k))}</div><h4>${esc(k.split(' · ')[1])}</h4><div class="mute">${esc(k.split(' · ')[0])} · ${g[k].length}곳</div></button>`).join('')}</div>
@@ -1163,7 +1163,30 @@ ${cs.map((c,i)=>`<div class="sec"><h3>후보 ${i+1}</h3><span class="num">${i?(c
 <div class="lab" style="margin-top:14px">투어·입장료 합계</div><div class="chips">${[0,250000,500000,800000].map(v=>chip('tour',v,S.tour===v,v?man(v):'없음')).join('')}</div>
 <div class="lab" style="margin-top:14px">환율·가격 변동</div><div class="chips">${[[0.95,'-5%'],[1,'현재'],[1.05,'+5%'],[1.1,'+10%']].map(([v,l])=>chip('fx',v,S.fx===v,l)).join('')}</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span>여행자보험 <span class="mute">1인 2.5만 예상</span></span><button class="sw" role="switch" data-a="ins" aria-checked="${!!S.ins}" aria-label="여행자보험"></button></div></div>`};
-const plan=()=>{const PL=S.places.filter(p=>p.c===S.city);const pool=(POOL[S.city]||[]).map(([n,t])=>({n,t}));const sc=p=>S.th.filter(t=>p.t.includes(t)).length;const rec=pool.filter(p=>!PL.some(x=>x.n===p.n)).sort((a,b)=>sc(b)-sc(a)).map(p=>({n:p.n,why:S.th.filter(t=>p.t.includes(t)).map(t=>THEMES.find(x=>x[0]===t)?.[1]).filter(Boolean)[0]}));const mine=[...PL].sort((a,b)=>b.m-a.m).map(p=>({n:p.n,mine:1,m:p.m}));const list=S.mode===3?mine:S.mode===1?rec:[...mine,...rec];const days=nights()+1,per=Math.max(1,Math.ceil(list.length/Math.max(1,days-2)));const out=[];for(let d=0;d<days;d++){let it=d===0?[{n:'인천 출발, 숙소 체크인'}]:d===days-1?[{n:'체크아웃, 공항 이동'}]:list.slice((d-1)*per,d*per);if(d===1&&/쉬/.test(S.memo))it=[{n:'숙소에서 휴식',why:'메모 반영'},...it];out.push(it)}return out};
+const LSK='jina-trip-spots';let LSP={};try{LSP=JSON.parse(localStorage.getItem(LSK)||'{}')||{}}catch(_){LSP={}}
+const spotTheme=t=>{const tv=t.tourism,lv=t.leisure,nv=t.natural,am=t.amenity,sh=t.shop,hi=t.historic;
+if(lv==='water_park')return ['kid water fam act','spot'];if(tv==='theme_park')return ['kid fam friend act','spot'];if(tv==='zoo'||tv==='aquarium')return ['kid fam elder','spot'];
+if(nv==='beach'||lv==='beach_resort')return ['water kid couple rest','spot'];if(tv==='museum'||tv==='gallery')return ['elder couple kid','spot'];
+if(am==='place_of_worship'||hi)return ['elder couple','spot'];if(tv==='viewpoint')return ['couple friend elder','spot'];
+if(am==='marketplace')return ['food shop friend elder','food'];if(sh==='mall'||sh==='department_store')return ['shop kid friend','spot'];
+if(lv==='park'||lv==='garden')return ['kid elder rest','spot'];if(am==='spa'||lv==='sauna'||t['bath:type'])return ['rest elder couple','spot'];return ['friend couple act','spot']};
+const liveSpots=c=>(LSP[c]&&LSP[c].p)||[];
+const loadSpots=async(c,force)=>{if(!c||loadSpots.on[c])return;const L=LSP[c];if(!force&&L&&(L.p.length||Date.now()-L.t<3e4)&&Date.now()-L.t<2592000000)return;loadSpots.on[c]=1;
+try{let g=CITYLL[c]||S.geo[c]||GAZ[c];if(!g){g=await cityLL(c);if(g){S.geo[c]=g;save()}}if(!g)throw new Error('geo');
+const R=S.ab?15000:12000,A=`(around:${R},${g[0]},${g[1]})`;
+const q=`[out:json][timeout:20];(nwr["tourism"~"^(attraction|museum|viewpoint|theme_park|zoo|aquarium|gallery)$"]["name"]${A};nwr["leisure"~"^(water_park|beach_resort)$"]["name"]${A};nwr["leisure"~"^(park|garden)$"]["name"]["wikidata"]${A};nwr["natural"="beach"]["name"]${A};nwr["amenity"="marketplace"]["name"]${A};nwr["shop"~"^(mall|department_store)$"]["name"]${A};nwr["historic"]["name"]["wikidata"]${A};nwr["amenity"="place_of_worship"]["name"]["wikidata"]${A};);out center tags 500;`;
+const tf=(u,ms)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);return fetch(u,{signal:ac.signal}).then(r=>{clearTimeout(tm);if(!r.ok)throw 0;return r.json()})};
+let els=null;try{const j=await Promise.any(OVP.map(u=>tf(u+'?data='+encodeURIComponent(q),22000).then(j=>{if(!j||!Array.isArray(j.elements))throw 0;return j})));els=j.elements}catch(_){}
+if(!els||!els.length){const d=R*1.5/111000,cs=Math.cos(g[0]*Math.PI/180),bb=[g[1]-d/cs,g[0]-d,g[1]+d/cs,g[0]+d].map(x=>x.toFixed(4)).join(',');els=[];
+const tags=['tourism:attraction','tourism:museum','tourism:viewpoint','tourism:theme_park','tourism:zoo','tourism:aquarium','leisure:water_park','natural:beach','amenity:marketplace','shop:mall','amenity:place_of_worship','leisure:park'].map(t=>'&osm_tag='+t).join('');
+await Promise.all(['attraction','museum','beach','market','temple','park','tower','night market','water park'].map(async kw=>{try{const j=await tf(`${PHO}?q=${enc(kw)}&lat=${g[0]}&lon=${g[1]}&limit=40&bbox=${bb}${tags}`,15000);for(const f of j.features||[]){const pp=f.properties||{},co=f.geometry&&f.geometry.coordinates;if(!co||!pp.name)continue;els.push({lat:co[1],lon:co[0],tags:{name:pp.name,[pp.osm_key]:pp.osm_value}})}}catch(_){}}))}
+const seen=new Set(),out=[];for(const e of els){const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)continue;const n=(t['name:ko']||t.name||'').trim();if(!n||seen.has(n))continue;seen.add(n);
+const [th,k]=spotTheme(t);const pop=(t.wikidata?3:0)+(t.wikipedia||t['wikipedia:ko']?2:0)+(t['name:ko']?2:0)+(t.tourism==='attraction'||t.tourism==='theme_park'?1:0)+(t.website?1:0);
+out.push({n,t:th,k,lat:la,lon:lo,pop,en:t['name:en']&&t['name:en']!==n?t['name:en']:''})}
+out.sort((a,b)=>b.pop-a.pop);LSP[c]={t:Date.now(),p:out.slice(0,80)};try{localStorage.setItem(LSK,JSON.stringify(LSP))}catch(_){const ks=Object.keys(LSP).sort((a,b)=>LSP[a].t-LSP[b].t);delete LSP[ks[0]];try{localStorage.setItem(LSK,JSON.stringify(LSP))}catch(_){}}}
+catch(e){LSP[c]={t:Date.now(),p:[],err:1}}finally{delete loadSpots.on[c];if(S.city===c&&S.tab==='plan'){if(S.itin&&S.itin.city===c&&S.itin.auto&&!S.itin.fixed&&liveSpots(c).length&&!S.itin.days.some(d=>d.some(x=>x.src==='rec'))){try{S.itin=buildItin();S.itin.auto=1;save()}catch(_){}}render(1)}}};loadSpots.on={};
+const poolOf=c=>POOL[c]?POOL[c].map(([nm,t,ar])=>({nm,t,ar})):liveSpots(c).map(x=>({nm:x.n,t:x.t,lat:x.lat,lon:x.lon,k:x.k,pop:x.pop}));
+const plan=()=>{const PL=S.places.filter(p=>p.c===S.city);const pool=poolOf(S.city).map(p=>({n:p.nm,t:p.t}));const sc=p=>S.th.filter(t=>p.t.includes(t)).length;const rec=pool.filter(p=>!PL.some(x=>x.n===p.n)).sort((a,b)=>sc(b)-sc(a)).map(p=>({n:p.n,why:S.th.filter(t=>p.t.includes(t)).map(t=>THEMES.find(x=>x[0]===t)?.[1]).filter(Boolean)[0]}));const mine=[...PL].sort((a,b)=>b.m-a.m).map(p=>({n:p.n,mine:1,m:p.m}));const list=S.mode===3?mine:S.mode===1?rec:[...mine,...rec];const days=nights()+1,per=Math.max(1,Math.ceil(list.length/Math.max(1,days-2)));const out=[];for(let d=0;d<days;d++){let it=d===0?[{n:'인천 출발, 숙소 체크인'}]:d===days-1?[{n:'체크아웃, 공항 이동'}]:list.slice((d-1)*per,d*per);if(d===1&&/쉬/.test(S.memo))it=[{n:'숙소에서 휴식',why:'메모 반영'},...it];out.push(it)}return out};
 /* ---------- 지도·위치 ---------- */
 const GAZ={'나트랑':[12.2388,109.1967],'후쿠오카':[33.5902,130.4017],'제주':[33.4996,126.5312],
 '빈원더스 놀이공원':[12.2187,109.2427],'혼째섬 호핑투어':[12.2035,109.2141],'아이리조트 머드온천':[12.29,109.166],'포나가르 참탑':[12.2654,109.1955],'담시장 구경':[12.2551,109.1904],'나트랑 야시장':[12.241,109.196],'해산물 저녁':[12.244,109.195],'롱선사':[12.2516,109.1803],'반쎄오·분짜 맛집':[12.2475,109.1925],'루프탑 바':[12.238,109.197],
@@ -1177,7 +1200,8 @@ const DCOL=['#6b7280','#e8475a','#2f80ed','#1aa37a','#f2994a','#9b51e0','#0ea5b7
 const km=(a,b)=>{const t=Math.PI/180,x=Math.sin((b[0]-a[0])*t/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin((b[1]-a[1])*t/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const ll=x=>x&&x.lat!=null&&x.lon!=null?[x.lat,x.lon]:null;
 const cityGeo=()=>S.geo[S.city]||GAZ[S.city]||CITYLL[S.city]||null;
-const hotelGeo=()=>{const n=S.cands[0].h;return S.geo['H:'+n]||GAZ[n]||cityGeo()};
+const fixCands=()=>{const hs=hotels();if(!hs.length)return;const rs=hs.map(score).sort((a,b)=>b.s-a.s||a.h.p-b.h.p).map(r=>r.h);let ch=0;S.cands.forEach((c,i)=>{const h=allH().find(x=>x.n===c.h);if(h&&h.c!==S.city){const pk=rs[i%rs.length];c.h=pk.n;c.hp=0;if(pk.lat!=null)S.geo['H:'+pk.n]=[pk.lat,pk.lon];ch=1}});if(ch){if(S.itin&&S.itin.city===S.city&&S.itin.auto&&!S.itin.fixed){try{S.itin=buildItin();S.itin.auto=1}catch(_){}}save()}};
+const hotelGeo=()=>{const n=S.cands[0].h;const lh=hotels().find(h=>h.n===n&&h.lat!=null);const g=S.geo['H:'+n]||GAZ[n]||(lh?[lh.lat,lh.lon]:null);const cg=cityGeo();if(g&&cg&&km(g,cg)>80)return cg;return g||cg};
 const leg=(a,b)=>{if(!a||!b)return null;const d=km(a,b);return d<1.2?{d,m:Math.max(3,Math.round(d*13)),w:'도보'}:{d,m:Math.round(d*1.3/24*60+6),w:'차량'}};
 const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const NOM='https://nominatim.openstreetmap.org/';
@@ -1210,11 +1234,11 @@ pts.forEach((p,j)=>g[as[j]].push(p));const cap=Math.ceil(pts.length/k)+1;
 for(let guard=0;guard<60;guard++){const big=g.findIndex(x=>x.length>cap);if(big<0)break;const small=[];for(let i=0;i<k;i++)if(g[i].length<cap-1)small.push(i);if(!small.length)break;let bp=0,bt=small[0],bd=1e9;g[big].forEach((p,pi)=>small.forEach(t=>{const d=km(c[t],[p.lat,p.lon]);if(d<bd){bd=d;bp=pi;bt=t}}));g[bt].push(g[big].splice(bp,1)[0])}
 return g};
 const buildItin=()=>{const city=S.city,H=hotelGeo(),hn=S.cands[0].h,n=nights(),D=Math.max(0,n-1),CAP=3;
-const pool=(POOL[city]||[]).map(([nm,t])=>({nm,t,s:S.th.filter(x=>t.includes(x)).length}));
+const pool=poolOf(city).map(p=>({...p,s:S.th.filter(x=>p.t.includes(x)).length*3+Math.min(p.pop||0,6)*.3}));
 const mine=S.places.filter(p=>p.c===city);const spots=[],used=new Set();
 const pushP=(p,src)=>{if(used.has(p.n))return;used.add(p.n);const at=ATHOTEL.includes(p.n);const g=at?H:(ll(p)||GAZ[p.n]||null);spots.push(mk(p.n,p.k==='food'?'food':at?'hotel':'spot',src,g,{m:p.m||0,addr:p.addr||'',photo:p.photo||''}))};
 if(S.mode!==1){mine.filter(p=>p.m).forEach(p=>pushP(p,'mine'));mine.filter(p=>!p.m).forEach(p=>pushP(p,'mine'))}
-if(S.mode!==3)pool.sort((a,b)=>b.s-a.s).forEach(p=>{if(spots.filter(x=>x.k!=='food').length<Math.max(1,D)*CAP)pushP({n:p.nm},'rec')});
+if(S.mode!==3)pool.sort((a,b)=>b.s-a.s).forEach(p=>{if(spots.filter(x=>x.k!=='food').length<Math.max(1,D)*CAP)pushP({n:p.nm,lat:p.lat,lon:p.lon,k:p.k},'rec')});
 const foods=spots.filter(x=>x.k==='food');const nonFood=spots.filter(x=>x.k!=='food');
 foodsNear().forEach(f=>{if(!used.has(f.n)&&foods.length<D+1){used.add(f.n);foods.push(mk(f.n,'food','food',[f.lat,f.lon],{addr:f.addr||'',photo:f.photo||''}))}});
 const geo=nonFood.filter(x=>x.lat!=null&&x.k!=='hotel'),loose=nonFood.filter(x=>x.lat==null||x.k==='hotel');
@@ -1271,7 +1295,7 @@ return `<div class="sec" style="margin-top:0"><h3>테마</h3><span>여러 개 �
 ${resList('place')}
 <div class="card grp" style="margin-top:10px">${PL.map(([p,i])=>placeRow(p,i)).join('')||'<div class="it mute">검색해서 가고 싶은 곳을 넣어 보세요</div>'}</div>
 <textarea id="memo" data-a="memo" rows="2" placeholder="줄글로 바라는 점을 적어주세요">${esc(S.memo)}</textarea>
-${POOL[city]?'':`<p class="note">${esc(city)}의 추천 장소는 아직 없어서, 내가 넣은 장소와 맛집으로 일정을 짜요.</p>`}
+${POOL[city]?'':loadSpots.on[city]?`<p class="note">${esc(city)}의 명소를 실제 지도에서 불러오는 중이에요… 끝나면 추천 일정이 자동으로 채워져요.</p>`:liveSpots(city).length?`<p class="note">${esc(city)} 명소 ${liveSpots(city).length}곳을 실제 지도에서 불러와 추천에 쓰고 있어요. <button class="lk" data-a="spotre" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">다시 불러오기</button></p>`:LSP[city]&&LSP[city].err!=null?`<p class="note">명소를 불러오지 못했어요. <button class="lk" data-a="spotre" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">다시 불러오기</button></p>`:''}
 <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-a="gen">${it?'일정 다시 짜기':'동선 고려해서 일정 만들기'}</button>${S.itinPrev?'<button class="btn g" data-a="undo">되돌리기</button>':''}</div>
 ${it?itinView(it):''}`};
 /* ---------- 맛집 ---------- */
@@ -1336,7 +1360,7 @@ if(all.length>1)LM.fitBounds(all,{padding:[30,30],maxZoom:15});else LM.setView(a
 const drawPick=()=>{if(PM){PM.remove();PM=null;PMk=null}const el=document.getElementById('pmap');if(!el||!window.L||!S.pick)return;const o=S.pick.kind==='place'?S.places[S.pick.i]:S.foods[S.pick.i];const c=S.pick.g||ll(o)||cityGeo()||[37.5665,126.978];
 PM=L.map(el,{zoomControl:true});tiles(PM);PM.setView(c,ll(o)||S.pick.g?16:13);if(S.pick.g||ll(o))PMk=L.marker(c,{icon:L.divIcon({className:'',html:'<div class="mk" style="background:#e8475a">●</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(PM);
 PM.on('click',e=>{S.pick.g=[e.latlng.lat,e.latlng.lng];if(PMk)PMk.setLatLng(e.latlng);else PMk=L.marker(e.latlng,{icon:L.divIcon({className:'',html:'<div class="mk" style="background:#e8475a">●</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(PM)})};
-const afterRender=()=>{try{drawMap()}catch(_){}try{drawPick()}catch(_){}ensureGeo();if(S.tab==='stay'||S.tab==='cost')loadLive(S.city)};
+const afterRender=()=>{try{drawMap()}catch(_){}try{drawPick()}catch(_){}ensureGeo();if(S.tab==='stay'||S.tab==='cost')loadLive(S.city);if(S.tab==='plan'){loadLive(S.city);if(!POOL[S.city])loadSpots(S.city)}};
 /* ---------- 동작 ---------- */
 const act2=(a,b)=>{const v=b.dataset.v,i=+b.dataset.i,d=+b.dataset.d,it=S.itin;
 switch(a){
@@ -1355,7 +1379,7 @@ case 'pickx':{if(S.pick&&S.pick.kind==='place'){const p=S.places[S.pick.i];if(p&
 case 'pickok':{const P=S.pick;if(!P||!P.g)return '지도를 눌러 위치를 찍어 주세요';const o=P.kind==='place'?S.places[P.i]:S.foods[P.i];S.pick=null;if(!o)return '';o.lat=P.g[0];o.lon=P.g[1];o.addr='지도에서 직접 지정한 위치';
 if(P.kind==='food'){const nk=nearestKnown(P.g);o.country=nk.country;o.city=nk.city;nomiRev(o.lat,o.lon).then(r=>{o.addr=r.addr||o.addr;o.country=r.country||o.country;o.city=r.city||o.city;render(1);toast(`${o.country||'나라 미확인'} · ${o.city||'도시 미확인'}로 분류했어요`)}).catch(()=>{})}
 return '위치를 저장했어요'}
-case 'gen':S.itinPrev=S.itin?JSON.parse(JSON.stringify(S.itin)):null;S.itin=buildItin();S.mday=-1;S.addDay=-1;return '동선을 고려해서 일정을 짰어요';
+case 'gen':S.itinPrev=S.itin?JSON.parse(JSON.stringify(S.itin)):null;S.itin=buildItin();if(!S.itin.days.some(d=>d.some(x=>x.src==='rec')))S.itin.auto=1;S.mday=-1;S.addDay=-1;return '동선을 고려해서 일정을 짰어요';
 case 'undo':if(S.itinPrev){S.itin=S.itinPrev;S.itinPrev=null}return '이전 일정으로 되돌렸어요';
 case 'mday':S.mday=+v;return '';
 case 'iup':if(i>0){const day=it.days[d];[day[i-1],day[i]]=[day[i],day[i-1]];it.fixed=0}return '';
@@ -1374,6 +1398,7 @@ case 'gtest':{if(!S.gkey)return '먼저 키를 붙여넣어 주세요';S.gstat='
 case 'docx':S.doc=0;return '';
 case 'hlive':loadLive(S.city,1);return '숙소를 다시 불러오고 있어요';
 case 'hkw':{const q=S.hq.trim();if(!q)return '검색어를 넣어 주세요';S.busy='hkw';(async()=>{let g=CITYLL[S.city]||cityGeo();if(!g)g=await cityLL(S.city);const kws=q.split(/[,，/]+|\s{2,}/).map(x=>x.trim()).filter(Boolean);let r=[];if(g){const parts=await Promise.all(kws.map(k=>photonH(g,k,40000).catch(()=>[])));const seen=new Set();parts.flat().forEach(e=>{if(seen.has(e.tags.name))return;seen.add(e.tags.name);r.push({n:e.tags.name,c:S.city,p:nightly(e.tags.name,S.ab),w:0,live:1,lat:e.lat,lon:e.lon,st:0,tg:[],pop:0})});const lh=liveH(S.city).filter(x=>kws.some(k=>(x.n+' '+(x.en||'')).toLowerCase().includes(k.toLowerCase()))).map(liveObj);r=[...lh.filter(x=>!seen.has(x.n)),...r]}S.hkr={q,r};const L=LH[S.city]||(LH[S.city]={t:Date.now(),h:[]});r.forEach(x=>{if(!L.h.some(y=>y.n===x.n))L.h.push({n:x.n,c:x.c,lat:x.lat,lon:x.lon,st:0,ty:'hotel',f:[],pop:0,en:''})});S.busy='';render(1)})().catch(()=>{S.busy='';render(1)});return ''}
+case 'spotre':loadSpots(S.city,1);return '명소를 불러오고 있어요';
 case 'hmore':S.hmore=(S.hmore||30)+30;return '';
 case 'kml':{const it=S.itin;if(!it||!it.days.some(d=>d.some(x=>x.k!=='hotel'&&ll(x))))return '지도에 위치가 잡힌 장소가 없어요';const txt=kmlBuild(it),name=`jina-trip-${Date.now().toString(36).slice(-4)}.kml`;
 if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:'file',text:txt,name,mime:'application/vnd.google-earth.kml+xml'}));return '파일을 만들고 있어요'}
@@ -1392,7 +1417,7 @@ return `<p class="mute" style="margin:0 0 14px">고른 숙소마다 구글에서
 /* ---------- render ---------- */
 const app=document.getElementById('app');
 const status=`<div class="status"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>`;
-const render=keep=>{const t=TABS.find(x=>x[0]===S.tab);sid=0;const old=app.querySelector('.scr');const top=keep&&old?old.scrollTop:0;app.dataset.s=S.sty;
+const render=keep=>{try{fixCands()}catch(_){}const t=TABS.find(x=>x[0]===S.tab);sid=0;const old=app.querySelector('.scr');const top=keep&&old?old.scrollTop:0;app.dataset.s=S.sty;
 const h=head(t);app.innerHTML=`<div class="scr">${h}<div class="pad">${V[S.tab]()}</div>${S.sty==='map'?'</div>':''}</div><nav class="tabbar" aria-label="앱 탭">${TABS.map(x=>`<button data-a="tab" data-v="${x[0]}" aria-current="${x[0]===S.tab}">${ic(x[0],'ic')}${x[1]}</button>`).join('')}</nav><div class="toast" id="toast"></div>`;
 app.querySelector('.scr').scrollTop=top;if(S.pick)app.insertAdjacentHTML('beforeend',pickView());if(S.doc&&S.itin)app.insertAdjacentHTML('beforeend',docView());setTimeout(afterRender,0);
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
@@ -1442,7 +1467,7 @@ render(1)});
 app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pq'||e.target.id==='fq'){e.preventDefault();S.sq[e.target.id==='pq'?'place':'food']=e.target.value;doSearch(e.target.id==='pq'?'place':'food',e.target.value)}else if(['hq','city','co'].includes(e.target.id)){e.preventDefault();e.target.blur()}});
 const DEF0=DEF;try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&typeof sv==='object')Object.assign(S,sv)}catch(_){}
 S.sty='map';S.busy='';S.pick=null;S.doc=0;S.addDay=-1;S.res={place:[],food:[]};S.rnote={};if(!Array.isArray(S.foods))S.foods=[];if(!S.geo)S.geo={};if(!S.sq)S.sq={place:'',food:''};
-if(!S.itin){try{S.itin=buildItin()}catch(_){}}
+if(!S.itin){try{S.itin=buildItin();S.itin.auto=1}catch(_){}}
 render(0);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 }
