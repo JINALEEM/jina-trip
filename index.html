@@ -1025,11 +1025,11 @@ const stp=(k,label,sub)=>`<div class="it"><span class="k">${label}${sub?`<div cl
 const ageSel=(arr,key)=>arr.length?`<div class="kids">${arr.map((g,i)=>`<label><span class="lab" style="display:block;margin:0 0 4px">아이 ${i+1} 나이</span><select id="${key}${i}" data-a="age" data-k="${key}" data-i="${i}">${Array.from({length:18},(_,y)=>`<option value="${y}" ${y===g?'selected':''}>${y<2?`만 ${y}세 (유아)`:`만 ${y}세`}</option>`).join('')}</select></label>`).join('')}</div>`:'';
 const tripPill=()=>{const P=pax();return `<button class="trip" data-a="tab" data-v="trip">${ic('pin')}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(S.city)}</b> <span>· ${fmt(dt(S.d1))} – ${fmt(dt(S.d2)).split(' ')[0]} · 어른 ${P.a}${P.g.length?` 아이 ${P.g.length}`:''}</span></span>${ic('chev')}</button>`};
 const LHK='jina-trip-hotels';let LH={};try{LH=JSON.parse(localStorage.getItem(LHK)||'{}')||{}}catch(_){LH={}}
-const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const liveH=c=>(LH[c]&&LH[c].h)||[];
 const loadLive=async(c,force)=>{if(!c||loadLive.on[c])return;const L=LH[c];if(!force&&L&&(L.h.length||Date.now()-L.t<6e5)&&Date.now()-L.t<1209600000)return;loadLive.on[c]=1;S.hl=c;try{let g=S.geo[c]||GAZ[c];if(!g){const r=await nomi(c+(S.ab?' '+S.co:' 대한민국'),null);if(r[0]){g=[r[0].lat,r[0].lon];S.geo[c]=g;save()}}if(!g)throw new Error('geo');
-const R=S.ab?25000:15000,A=`(around:${R},${g[0]},${g[1]})`;const q=`[out:json][timeout:25];(nwr["tourism"~"^(hotel|resort|guest_house|apartment|chalet)$"]["name"]${A};nwr["leisure"="resort"]["name"]${A};);out center tags 400;`;
-let js=null;for(const u of OVP){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),28000);const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(tm);if(r.ok){js=await r.json();break}}catch(_){}}
+const R=S.ab?20000:12000,A=`(around:${R},${g[0]},${g[1]})`;const q=`[out:json][timeout:25];(nwr["tourism"~"^(hotel|resort|guest_house|apartment|chalet)$"]["name"]${A};nwr["leisure"="resort"]["name"]${A};);out center tags 400;`;
+let js=null;for(const u of OVP){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(tm);if(r.ok){js=await r.json();break}}catch(_){}}
 if(!js)throw new Error('net');const seen=new Set(),out=[];
 for(const e of js.elements||[]){const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)continue;const n=(t['name:ko']||t.name||'').trim();if(!n||seen.has(n))continue;seen.add(n);
 const st=parseFloat(t.stars)||0,en=t['name:en']||t.name||'',ty=t.tourism||(t.leisure==='resort'?'resort':'hotel');const f=[];
@@ -1129,7 +1129,7 @@ ${recoBlock()}${q?`<div class="card cp" style="margin-top:10px"><b>${esc(q)}</b>
 <div class="lrow" style="margin-top:0">${ext('https://www.agoda.com/ko-kr/search?textToSearch='+enc(c),'아고다')}${ext('https://www.booking.com/searchresults.ko.html?ss='+enc(c)+'&checkin='+S.d1+'&checkout='+S.d2+'&group_adults='+S.ad+'&group_children='+S.ages.length+S.ages.map(a=>'&age='+a).join(''),'부킹닷컴')}${ext('https://www.google.com/travel/hotels/'+enc(c),'구글 호텔')}${ext('https://hotels.naver.com/','네이버 호텔')}</div>
 <div class="hs" style="margin-top:16px">${chip('hsrc','all',S.hsrc==='all','전체')}${chip('hsrc','w',S.hsrc==='w','내 리스트')}${chip('hsrc','p',S.hsrc==='p','지도 숙소 '+(liveH(c).length||''))}</div>
 ${S.ab&&S.co==='베트남'?`<p class="note">베트남 카페(zzop, mindy7857)는 회원 전용이라 숙소마다 카페글 검색 링크를 달았어요.</p>`:''}
-<div style="height:12px"></div>${hs.slice(0,S.hmore||30).map(hcard).join('')||`<div class="card cp mute">${S.hsrc==='w'?`${esc(c)}에는 아직 내 리스트 숙소가 없어요.`:loadLive.on[c]?'숙소를 불러오는 중이에요…':'이 도시의 숙소를 찾지 못했어요. 위 예약 사이트 버튼을 이용해 주세요.'}</div>`}${hs.length>(S.hmore||30)?`<button class="btn w g" data-a="hmore">숙소 더 보기 (${hs.length-(S.hmore||30)}곳 더)</button>`:''}<p class="note">숙소 목록은 OpenStreetMap에 등록된 실제 숙소예요. 금액은 예상가라 예약할 때 꼭 확인해 주세요. <button class="lk" data-a="hlive" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">목록 새로 불러오기</button></p>`};
+<div style="height:12px"></div>${hs.slice(0,S.hmore||30).map(hcard).join('')||`<div class="card cp mute">${S.hsrc==='w'?`${esc(c)}에는 아직 내 리스트 숙소가 없어요.`:loadLive.on[c]?'숙소를 불러오는 중이에요…':'이 도시의 숙소를 찾지 못했어요. 위 예약 사이트 버튼을 이용해 주세요.'}</div>`}${hs.length>(S.hmore||30)?`<button class="btn w g" data-a="hmore">숙소 더 보기 (${hs.length-(S.hmore||30)}곳 더)</button>`:''}<p class="note">숙소 목록은 OpenStreetMap에 등록된 실제 숙소예요. 금액은 예상가라 예약할 때 꼭 확인해 주세요. <button class="lk" data-a="hlive" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">목록 새로 불러오기</button> <span style="opacity:.6">· 앱 버전 12.03</span></p>`};
 V.wish=()=>{const g={};WISH.forEach(h=>{const k=h.o?`${h.k} · ${h.c}`:`국내 · ${h.c}`;(g[k]=g[k]||[]).push(h)});const ks=Object.keys(g).sort((a,b)=>(a.startsWith('국내')-b.startsWith('국내'))||g[b].length-g[a].length);
 return `<p class="mute" style="margin:0 0 4px">해외 ${WO.length}곳 · 국내 ${WD.length}곳. 도시 이름을 누르면 그 도시 숙소로 가요.</p>
 <div class="sec"><h3>자주 가고 싶은 도시</h3></div><div class="hs">${ks.slice(0,8).map(k=>`<button class="mh" data-a="goc" data-v="${esc(k)}" style="border:0;background:none;padding:0;text-align:left;color:inherit;cursor:pointer;font-family:inherit"><div class="thumb">${scene(sType(g[k][0].c),hash(k))}</div><h4>${esc(k.split(' · ')[1])}</h4><div class="mute">${esc(k.split(' · ')[0])} · ${g[k].length}곳</div></button>`).join('')}</div>
@@ -1432,7 +1432,7 @@ const DEF0=DEF;try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&
 S.sty='map';S.busy='';S.pick=null;S.doc=0;S.addDay=-1;S.res={place:[],food:[]};S.rnote={};if(!Array.isArray(S.foods))S.foods=[];if(!S.geo)S.geo={};if(!S.sq)S.sq={place:'',food:''};
 if(!S.itin){try{S.itin=buildItin()}catch(_){}}
 render(0);
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 }
 </script>
 </body>
